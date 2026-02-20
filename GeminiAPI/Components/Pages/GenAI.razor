@@ -1,0 +1,251 @@
+@page "/genai"
+@rendermode InteractiveServer
+@inject GeminiAPI.Services.GeminiService GeminiService
+@using GeminiAPI.Services
+
+<PageTitle>GenAI Demo</PageTitle>
+
+<h1>🤖 Gemini AI Demo</h1>
+
+<div class="demo-container">
+    
+    <!-- Text Rephrasing Section -->
+    <div class="demo-section">
+        <h3>✍️ Text Rephrasing</h3>
+        <p class="text-muted">Transform your text into different styles.</p>
+        
+        <div class="mb-3">
+            <label class="form-label">Input Text:</label>
+            <textarea class="form-control" rows="3" @bind="rephraseInput" placeholder="Enter text to rephrase..."></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Style:</label>
+            <select class="form-select" @bind="rephraseStyle">
+                <option value="professional">Professional</option>
+                <option value="casual">Casual</option>
+                <option value="formal">Formal</option>
+                <option value="friendly">Friendly</option>
+                <option value="concise">Concise</option>
+            </select>
+        </div>
+
+        <button class="btn btn-primary" @onclick="RephraseText" disabled="@isRephrasing">
+            @if (isRephrasing)
+            {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                <text>Rephrasing...</text>
+            }
+            else
+            {
+                <text>Rephrase</text>
+            }
+        </button>
+
+        @if (!string.IsNullOrEmpty(rephrasedText))
+        {
+            <div class="alert alert-success mt-3">
+                <strong>Rephrased Text:</strong>
+                <p class="mb-0">@rephrasedText</p>
+            </div>
+        }
+    </div>
+
+    <!-- Content Moderation Section -->
+    <div class="demo-section">
+        <h3>🛡️ Content Moderation</h3>
+        <p class="text-muted">Check if text is appropriate with AI-powered moderation.</p>
+        
+        <div class="mb-3">
+            <label class="form-label">Text to Moderate:</label>
+            <textarea class="form-control" rows="3" @bind="moderationInput" placeholder="Enter text to moderate..."></textarea>
+        </div>
+
+        <button class="btn btn-warning" @onclick="ModerateContent" disabled="@isModerating">
+            @if (isModerating)
+            {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                <text>Analyzing...</text>
+            }
+            else
+            {
+                <text>Moderate Content</text>
+            }
+        </button>
+
+        @if (moderationResult != null)
+        {
+            var alertClass = moderationResult.Decision == "ACCEPT" ? "alert-success" : "alert-danger";
+            var icon = moderationResult.Decision == "ACCEPT" ? "✅" : "❌";
+            
+            <div class="alert @alertClass mt-3">
+                <h5>@icon @moderationResult.Decision</h5>
+                <div class="mb-2">
+                    <strong>Appropriateness Score:</strong> @moderationResult.Score/100
+                </div>
+                <div class="progress mb-2" style="height: 20px;">
+                    <div class="progress-bar @(moderationResult.Score >= 50 ? "bg-success" : "bg-danger")" 
+                         style="width: @(moderationResult.Score)%">
+                        @moderationResult.Score%
+                    </div>
+                </div>
+                <div>
+                    <strong>Reason:</strong> @moderationResult.Reason
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Sentiment Analysis Section -->
+    <div class="demo-section">
+        <h3>😊 Sentiment Analysis</h3>
+        <p class="text-muted">Analyze the emotional tone of text.</p>
+        
+        <div class="mb-3">
+            <label class="form-label">Text to Analyze:</label>
+            <textarea class="form-control" rows="3" @bind="sentimentInput" placeholder="Enter text to analyze sentiment..."></textarea>
+        </div>
+
+        <button class="btn btn-info" @onclick="AnalyzeSentiment" disabled="@isAnalyzingSentiment">
+            @if (isAnalyzingSentiment)
+            {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                <text>Analyzing...</text>
+            }
+            else
+            {
+                <text>Analyze Sentiment</text>
+            }
+        </button>
+
+        @if (sentimentResult != null)
+        {
+            var sentimentColor = sentimentResult.Sentiment.ToLower() switch
+            {
+                "positive" => "alert-success",
+                "negative" => "alert-danger",
+                _ => "alert-info"
+            };
+            
+            var sentimentIcon = sentimentResult.Sentiment.ToLower() switch
+            {
+                "positive" => "😊",
+                "negative" => "😞",
+                _ => "😐"
+            };
+            
+            <div class="alert @sentimentColor mt-3">
+                <h5>@sentimentIcon @sentimentResult.Sentiment</h5>
+                <div class="mb-2">
+                    <strong>Confidence:</strong> @sentimentResult.Confidence%
+                </div>
+                <div class="progress mb-2" style="height: 20px;">
+                    <div class="progress-bar" style="width: @(sentimentResult.Confidence)%">
+                        @sentimentResult.Confidence%
+                    </div>
+                </div>
+                <div>
+                    <strong>Explanation:</strong> @sentimentResult.Explanation
+                </div>
+            </div>
+        }
+    </div>
+
+</div>
+
+<style>
+    .demo-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .demo-section {
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .demo-section h3 {
+        color: #0d6efd;
+        margin-bottom: 0.5rem;
+    }
+
+    .demo-section .text-muted {
+        margin-bottom: 1.5rem;
+    }
+</style>
+
+@code {
+    // Rephrase variables
+    private string rephraseInput = "";
+    private string rephraseStyle = "professional";
+    private string rephrasedText = "";
+    private bool isRephrasing = false;
+
+    // Moderation variables
+    private string moderationInput = "";
+    private ContentModerationResult? moderationResult;
+    private bool isModerating = false;
+
+    // Sentiment analysis variables
+    private string sentimentInput = "";
+    private SentimentAnalysisResult? sentimentResult;
+    private bool isAnalyzingSentiment = false;
+
+    private async Task RephraseText()
+    {
+        if (string.IsNullOrWhiteSpace(rephraseInput))
+            return;
+
+        isRephrasing = true;
+        rephrasedText = "";
+        
+        try
+        {
+            rephrasedText = await GeminiService.RephraseTextAsync(rephraseInput, rephraseStyle);
+        }
+        finally
+        {
+            isRephrasing = false;
+        }
+    }
+
+    private async Task ModerateContent()
+    {
+        if (string.IsNullOrWhiteSpace(moderationInput))
+            return;
+
+        isModerating = true;
+        moderationResult = null;
+        
+        try
+        {
+            moderationResult = await GeminiService.ModerateContentAsync(moderationInput);
+        }
+        finally
+        {
+            isModerating = false;
+        }
+    }
+
+    private async Task AnalyzeSentiment()
+    {
+        if (string.IsNullOrWhiteSpace(sentimentInput))
+            return;
+
+        isAnalyzingSentiment = true;
+        sentimentResult = null;
+        
+        try
+        {
+            sentimentResult = await GeminiService.AnalyzeSentimentAsync(sentimentInput);
+        }
+        finally
+        {
+            isAnalyzingSentiment = false;
+        }
+    }
+}

@@ -52,3 +52,89 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+##
+## Visual Studio specific files
+##
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Visual Studio cache/options directory
+.vs/
+
+# Visual Studio profiler
+*.psess
+*.vsp
+*.vspx
+*.sap
+
+# ReSharper
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+# JetBrains Rider
+*.sln.iml
+.idea/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Local History for Visual Studio Code
+.history/
+
+##
+## IMPORTANT: Sensitive files - API Keys & Secrets
+##
+
+# Don't commit files with API keys or secrets
+appsettings.Development.json
+appsettings.*.json
+!appsettings.json
+
+# User secrets
+**/secrets.json
+**/appsettings.local.json
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+##
+## Blazor/ASP.NET Core specific
+##
+
+# Blazor WASM compiled output
+wwwroot/service-worker-assets.js
+
+# Publish Web Output
+*.[Pp]ublish.xml
+*.azurePubxml
+*.pubxml
+*.publishproj
+
+# Microsoft Azure Web App publish settings
+PublishScripts/
+
+# Package Files
+*.nupkg
+*.snupkg
+
+# Windows Installer files
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+
+# SQL Server files
+*.mdf
+*.ldf
+*.ndf
