@@ -4,6 +4,8 @@ using GeminiAPI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+//test only
+
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
